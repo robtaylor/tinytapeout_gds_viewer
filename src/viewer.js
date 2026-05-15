@@ -74,6 +74,11 @@ let experimental_auto_rotation_speed = 0.01;
 let experimental_separate_layers_level = 0;
 let experimental_separate_layers_target = 0;
 
+// Multiplier applied to the root group's Z axis. Default 1.0 preserves
+// physical scale; values up to 100 visibly thicken the layer stack so
+// individual layers can be distinguished at chip-wide aspect ratios.
+let experimental_z_scale = 1.0;
+
 // GUI dom elements
 let instanceClassTitleDiv = document.querySelector('div#instanceClassTitle');
 let informationDiv = document.querySelector('div#information');
@@ -237,6 +242,7 @@ function init() {
     'Auto rotation': experimental_auto_rotation,
     'Rotation speed': experimental_auto_rotation_speed,
     'Separate layers': experimental_separate_layers_level,
+    'Z scale': experimental_z_scale,
   };
 
   viewSettings = {
@@ -605,6 +611,14 @@ function initGUI() {
     .add(experimentalSettings, 'Separate layers', 0, 10, 0.01)
     .onChange(function (new_value) {
       experimental_separate_layers_target = new_value;
+    });
+  guiExperimentalSettings
+    .add(experimentalSettings, 'Z scale', 1.0, 100.0, 0.5)
+    .onChange(function (new_value) {
+      experimental_z_scale = new_value;
+      if (scene_root_group) {
+        scene_root_group.scale.z = new_value;
+      }
     });
 }
 
